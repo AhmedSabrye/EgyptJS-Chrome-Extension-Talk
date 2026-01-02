@@ -1,6 +1,6 @@
 ---
 theme: seriph
-background: https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920
+background: 
 title: Developing Extensions with Frontend Frameworks
 info: |
   ## Browser Extension Development
@@ -11,21 +11,23 @@ drawings:
 transition: slide-left
 mdc: true
 colorSchema: dark
+lineNumbers: true
 ---
 
-# Developing Extensions with Frontend Frameworks
+# Developing Extensions 
+## with Frontend Frameworks
 
 Building Modern Browser Extensions
 
 <div class="pt-12">
   <span @click="$slidev.nav.next" class="px-2 py-1 rounded cursor-pointer" hover="bg-white bg-opacity-10">
-    Press Space to Continue <carbon:arrow-right class="inline"/>
+    Press Space to Continue <mdi:arrow-right class="inline"/>
   </span>
 </div>
 
 <div class="abs-br m-6 flex gap-2">
   <a href="https://github.com" target="_blank" class="text-xl slidev-icon-btn opacity-50 !border-none !hover:text-white">
-    <carbon:logo-github />
+    <mdi:github />
   </a>
 </div>
 
@@ -65,48 +67,9 @@ background: https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=1920
 # Part 1
 ## Extension Architecture Fundamentals
 
----
-transition: slide-up
----
-
-# Browser Extension Architecture
-
-The core components of a modern browser extension
-
-```mermaid {scale: 0.75}
-graph TB
-    subgraph Extension["Browser Extension"]
-        M[Manifest.json] --> BG[Background Script]
-        M --> CS[Content Scripts]
-        M --> P[Popup UI]
-        M --> O[Options Page]
-        
-        BG <--> CS
-        BG <--> P
-        BG <--> O
-    end
-    
-    subgraph Browser["Browser APIs"]
-        T[Tabs API]
-        S[Storage API]
-        R[Runtime API]
-        W[WebRequest API]
-    end
-    
-    BG --> T
-    BG --> S
-    BG --> R
-    BG --> W
-```
-
-<style>
-.slidev-layout {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-}
-</style>
 
 ---
-layout: two-cols
+layout: default
 layoutClass: gap-8
 ---
 
@@ -114,7 +77,8 @@ layoutClass: gap-8
 
 The configuration heart of your extension
 
-```json {all|3|4-7|8-17|18-21|all}
+<div class="code-scroll">
+```json {all|2|3|4-8|9-20|21-24|all}
 {
   "manifest_version": 3,
   "name": "My Extension",
@@ -131,40 +95,322 @@ The configuration heart of your extension
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
   "content_scripts": [{
     "matches": ["<all_urls>"],
     "js": ["content.js"]
-  }]
+  }],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ]
+}
+
+```
+</div>
+
+<style>
+  .col-left{
+  font-size: 10px;
+}
+.code-scroll{
+  max-height: 400px;
+  overflow-y: scroll;
+}
+</style>
+
+---
+layout: default
+---
+
+# Manifest V2 vs V3
+
+<table class="w-full">
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>Manifest V2</th>
+      <th>Manifest V3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr v-click>
+      <td><strong>Background Logic</strong></td>
+      <td>Persistent background pages (always running)</td>
+      <td><strong>Service Workers</strong> (event-based, auto-sleep)</td>
+    </tr>
+    <tr v-click>
+      <td><strong>Performance</strong></td>
+      <td>Higher memory usage</td>
+      <td><strong>Lower memory, better efficiency</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>Security Model</strong></td>
+      <td>Less restrictive</td>
+      <td><strong>Much stricter</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>Network Requests</strong></td>
+      <td><code>webRequest</code> with full blocking</td>
+      <td><strong><code>declarativeNetRequest</code> only</strong></td>
+    </tr>
+    <tr class="opacity-0">
+      <td><strong>Remote Code</strong></td>
+      <td>Allowed</td>
+      <td><strong>Disallowed</strong></td>
+    </tr>
+    <tr class="opacity-0">
+      <td><strong>Execution Model</strong></td>
+      <td>Long-lived JS context</td>
+      <td><strong>Short-lived, stateless</strong></td>
+    </tr>
+    <tr class="opacity-0">
+      <td><strong>Promises</strong></td>
+      <td>Mostly callbacks</td>
+      <td><strong>Native Promises supported</strong></td>
+    </tr>
+    <tr class="opacity-0">
+      <td><strong>DOM Access</strong></td>
+      <td>Possible in background pages</td>
+      <td><strong>No DOM in service workers</strong></td>
+    </tr>
+    <tr class="opacity-0">
+      <td><strong>Chrome Support</strong></td>
+      <td>Deprecated</td>
+      <td><strong>Required</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<style>
+table {
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+table, th, td {
+  border: 1px solid #2f5579ff;
+}
+th, td {
+  padding: 8px;
+  text-align: left;
+}
+th {
+  background-color: #2f5579ff;
+}
+</style>
+
+---
+layout: two-cols
+layoutClass: gap-4
+---
+
+## Network Request Handling
+
+<v-click>
+```javascript
+// Manifest V2 Background
+chrome.webRequest
+  .onBeforeRequest.addListener(
+  function(details) {
+    if (details.url.includes("ads")) {
+      return { cancel: true };
+    }
+  },
+  { urls: ["<all_urls>"] },
+  ["blocking"]
+);
+```
+</v-click>
+::right::
+
+<div class="code-xs">
+<v-click>
+```json
+// manifest.json
+{
+  "manifest_version": 3,
+  "permissions": ["declarativeNetRequest"],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset_1",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
 }
 ```
 
-::right::
-
-<div class="mt-10">
-
-## Key Changes in V3
-
-<v-clicks>
-
-- **Service Workers** replace background pages
-- **Declarative** content blocking
-- **Promise-based** APIs
-- **Remote code** restrictions
-- **Host permissions** separated
-
-</v-clicks>
-
-<div v-click class="mt-8 p-4 bg-orange-500/20 rounded-lg border border-orange-500/50">
-
-⚠️ **Important**: Manifest V2 is deprecated and will be removed from Chrome
+```json
+// rules.json
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "ads",
+      "resourceTypes": 
+        ["script", "image"]
+    }
+  }
+]
+```
+</v-click>
 
 </div>
 
-</div>
+<style>
+.code-xs {
+  font-size: 0.7rem;
+}
+.slidev-code {
+  font-size: 0.6rem !important;
+  line-height: 1rem !important;
+}
+</style>
+
+---
+layout: default
+---
+
+# Manifest V2 vs V3
+
+<table class="w-full">
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>Manifest V2</th>
+      <th>Manifest V3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Background Logic</strong></td>
+      <td>Persistent background pages (always running)</td>
+      <td><strong>Service Workers</strong> (event-based, auto-sleep)</td>
+    </tr>
+    <tr>
+      <td><strong>Performance</strong></td>
+      <td>Higher memory usage</td>
+      <td><strong>Lower memory, better efficiency</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Security Model</strong></td>
+      <td>Less restrictive</td>
+      <td><strong>Much stricter</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Network Requests</strong></td>
+      <td><code>webRequest</code> with full blocking</td>
+      <td><strong><code>declarativeNetRequest</code> only</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>Remote Code</strong></td>
+      <td>Allowed</td>
+      <td><strong>Disallowed</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>Execution Model</strong></td>
+      <td>Long-lived JS context</td>
+      <td><strong>Short-lived, stateless</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>Promises</strong></td>
+      <td>Mostly callbacks</td>
+      <td><strong>Native Promises supported</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>DOM Access</strong></td>
+      <td>Possible in background pages</td>
+      <td><strong>No DOM in service workers</strong></td>
+    </tr>
+    <tr v-click>
+      <td><strong>Chrome Support</strong></td>
+      <td>Deprecated</td>
+      <td><strong>Required</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<style>
+table {
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+table, th, td {
+  border: 1px solid #2f5579ff;
+}
+th, td {
+  padding: 8px;
+  text-align: left;
+}
+th {
+  background-color: #2f5579ff;
+}
+</style>
+
+
+---
+transition: slide-up
+---
+
+
+# Browser Extension Architecture
+
+The core components of a modern browser extension
+
+<v-switch>
+<template #0>
+```mermaid {scale: 0.5}
+graph TB
+    subgraph Extension["Browser Extension"]
+        M[Manifest.json] --> BG[Background Script]
+        M --> CS[Content Scripts]
+        M --> P[Popup UI]
+        M --> O[Options Page]
+    end
+    
+    subgraph Browser["Browser APIs"]
+        T[Tabs API]
+        S[Storage API]
+        R[Runtime API]
+    end
+```
+</template>
+<template #1>
+```mermaid {scale: 0.5}
+graph TB
+    subgraph Extension["Browser Extension"]
+        M[Manifest.json]
+        BG[Background Script]
+        CS[Content Scripts]
+        P[Popup UI]
+        O[Options Page]
+        
+        BG <--> CS
+        BG <--> P
+        BG <--> O
+    end
+    
+    subgraph Browser["Browser APIs"]
+        T[Tabs API]
+        S[Storage API]
+        R[Runtime API]
+    end
+    
+    BG --> T
+    BG --> S
+    BG --> R
+```
+</template>
+</v-switch>
+
+<style>
+.slidev-layout {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+</style>
 
 ---
 
@@ -172,7 +418,7 @@ The configuration heart of your extension
 
 Injecting code into web pages
 
-<div class="grid grid-cols-2 gap-8">
+<div class="grid grid-cols-2 gap-8 contentoie">
 <div>
 
 ```js {all|1-4|6-14|16-22}
@@ -202,6 +448,12 @@ chrome.runtime.onMessage.addListener(
 ```
 
 </div>
+
+</div>
+
+
+---
+
 <div>
 
 ## Isolation Contexts
@@ -237,7 +489,7 @@ graph TD
 </v-click>
 
 </div>
-</div>
+
 
 ---
 
@@ -299,6 +551,8 @@ stateDiagram-v2
 
 Communication between extension components
 
+<v-switch >
+<template #0>
 <div class="grid grid-cols-3 gap-4 mt-4">
 
 <div class="p-4 bg-gradient-to-br from-purple-900/50 to-purple-600/30 rounded-xl border border-purple-500/30">
@@ -355,7 +609,8 @@ port.postMessage({
 </div>
 
 </div>
-
+</template>
+<template #1>
 <div v-click class="mt-6">
 
 ```mermaid {scale: 0.6}
@@ -370,8 +625,8 @@ sequenceDiagram
     B-->>P: Callback
 ```
 
-</div>
-
+</div></template>
+</v-switch>
 ---
 layout: section
 background: https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1920
@@ -398,7 +653,6 @@ Benefits for extension development
 - 📊 Complex state management
 - 🧩 No component reusability  
 - 🐛 Harder debugging
-- 📱 Inconsistent UI patterns
 
 </v-clicks>
 
@@ -411,27 +665,27 @@ Benefits for extension development
 <div class="space-y-3">
 
 <div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
-  <carbon:checkmark-filled class="text-green-400 text-xl" />
+  <mdi:check-circle class="text-green-400 text-xl" />
   <span>Reactive state management</span>
 </div>
 
 <div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
-  <carbon:checkmark-filled class="text-green-400 text-xl" />
+  <mdi:check-circle class="text-green-400 text-xl" />
   <span>Component-based architecture</span>
 </div>
 
-<div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
-  <carbon:checkmark-filled class="text-green-400 text-xl" />
+<div class="p-3 bg-green-500/20 animate-pulse rounded-lg border border-green-500/50 flex items-center gap-3">
+  <mdi:check-circle class="text-green-400 text-xl" />
   <span>Hot Module Replacement</span>
 </div>
 
 <div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
-  <carbon:checkmark-filled class="text-green-400 text-xl" />
+  <mdi:check-circle class="text-green-400 text-xl" />
   <span>TypeScript integration</span>
 </div>
 
 <div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
-  <carbon:checkmark-filled class="text-green-400 text-xl" />
+  <mdi:check-circle class="text-green-400 text-xl" />
   <span>Rich ecosystem & tooling</span>
 </div>
 
@@ -449,15 +703,14 @@ layoutClass: gap-8
 
 Organizing a framework-based extension
 
-```bash {all|2-5|6-9|10-13|14-17}
+```bash {all|2-5|6-9|10-12|13-16|17-18}
 my-extension/
 ├── src/
 │   ├── popup/
 │   │   ├── App.tsx
 │   │   └── main.tsx
 │   ├── content/
-│   │   ├── App.tsx
-│   │   └── main.tsx
+│   │   └── index.ts
 │   ├── background/
 │   │   └── index.ts
 │   ├── options/
@@ -475,32 +728,48 @@ my-extension/
 
 ::right::
 
-<div class="mt-6">
+<div class="mt-10">
 
 ## Entry Points
 
-<v-clicks>
+<v-switch transition="fade" mode="out-in">
+
+<template #1>
 
 **Popup** - Main extension UI
 - Shown when clicking the icon
 - Limited to 800x600px
 - Closes when focus is lost
 
+</template>
+
+<template #2>
+
 **Content** - Page injection
 - Runs within web pages
 - Can modify page DOM
 - Isolated JavaScript context
+
+</template>
+
+<template #3>
 
 **Background** - Service worker
 - No DOM access
 - Handles events & APIs
 - Manages extension state
 
+</template>
+
+<template #4>
+
 **Options** - Settings page
 - Full-page settings UI
 - Persistent navigation
 
-</v-clicks>
+</template>
+
+</v-switch>
 
 </div>
 
@@ -510,7 +779,7 @@ my-extension/
 
 Setting up the build system
 
-```ts {all|4-12|14-27|29-39}
+```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -550,6 +819,81 @@ export default defineConfig({
 });
 ```
 
+
+---
+
+# Parcel Configuration
+
+Zero-config approach using manifest as entry point
+
+````md magic-move {lines: true}
+
+```json 
+// package.json
+{
+  "scripts": {
+    "start": "parcel watch src/manifest.json",
+    "build": "parcel build src/manifest.json"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@parcel/config-webextension": "^2.12.0",
+    "parcel": "^2.12.0"
+  }
+}
+```
+
+```json 
+// package.json
+{
+  "scripts": {
+    "start": "parcel watch src/manifest.json --config @parcel/config-webextension",
+    "build": "parcel build src/manifest.json --config @parcel/config-webextension"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@parcel/config-webextension": "^2.12.0",
+    "parcel": "^2.12.0"
+  }
+}
+```
+
+```json 
+// package.json
+{
+  "scripts": {
+    "start": "parcel watch src/manifest.json --config @parcel/config-webextension",
+    "build": "parcel build src/manifest.json --config @parcel/config-webextension --no-source-maps"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@parcel/config-webextension": "^2.12.0",
+    "parcel": "^2.12.0"
+  }
+}
+```
+
+````
+
+<div class="absolute bottom-4 left-4 right-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30 text-sm">
+💡 Parcel automatically resolves imported React files from the manifest entry points.
+</div>
+
+<style>
+.slidev-code {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+</style>
 ---
 
 # React Extension Popup
@@ -565,6 +909,21 @@ export default function App() {
   return (
     <div className="popup-container">
       <h1>My Extension</h1>
+      <p>Status: {enabled ? 'Active' : 'Inactive'}</p>
+    </div>
+  );
+}
+```
+
+```tsx
+// src/popup/App.tsx - Basic structure
+import { useState } from 'react';
+
+export default function App() {
+  return (
+    <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
+      <h1>My Extension</h1>
+      <p>Status: {enabled ? 'Active' : 'Inactive'}</p>
     </div>
   );
 }
@@ -584,13 +943,18 @@ export default function App() {
   }, []);
 
   return (
-    <div className="popup-container">
+    <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
       <h1>My Extension</h1>
       <p>Status: {enabled ? 'Active' : 'Inactive'}</p>
     </div>
   );
 }
 ```
+````
+
+--- 
+scroll: true
+---
 
 ```tsx
 // src/popup/App.tsx - Full implementation
@@ -619,7 +983,7 @@ export default function App() {
   };
 
   return (
-    <div className="popup-container">
+    <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
       <h1>My Extension</h1>
       <button onClick={handleToggle}>
         {enabled ? 'Disable' : 'Enable'}
@@ -628,8 +992,15 @@ export default function App() {
   );
 }
 ```
-````
 
+<style scoped>
+.slidev-code {
+  font-size:.75rem;
+  line-height: 1.2;
+  max-height: calc(100vh - 500px);
+  overflow-y: scroll;
+}
+</style>
 ---
 
 # Vue.js Extension Popup
@@ -638,7 +1009,7 @@ Alternative framework approach
 
 <div class="grid grid-cols-2 gap-6">
 
-```vue {all|1-12|14-28|30-38}
+```vue 
 <!-- src/popup/App.vue -->
 <template>
   <div class="popup-container">
@@ -737,7 +1108,7 @@ Type-safe extension development
 
 <div class="grid grid-cols-2 gap-6 mt-4">
 
-```ts {all|1-14|16-27}
+```ts 
 // src/shared/types/messages.ts
 
 export interface MessageBase {
@@ -750,24 +1121,18 @@ export interface CaptureMessage extends MessageBase {
   quality: number;
 }
 
-export interface ToggleMessage extends MessageBase {
-  action: 'toggle';
-  enabled: boolean;
-}
-
 export type ExtensionMessage = 
-  | CaptureMessage 
-  | ToggleMessage;
+  | CaptureMessage;
 
 // Type-safe message sender
-export const sendMessage = <T extends ExtensionMessage>(
+export const sendMessage = <T extends CaptureMessage>(
   message: T
 ): Promise<unknown> => {
   return chrome.runtime.sendMessage(message);
 };
 ```
 
-```ts {all|1-15|17-32}
+```ts
 // src/shared/types/chrome.d.ts
 
 /// <reference types="chrome" />
@@ -806,13 +1171,19 @@ const getState = async (): Promise<StorageState> => {
 
 </div>
 
+<style scoped>
+.slidev-code {
+  font-size:.50rem !important;
+  line-height: 1.2 !important;
+}
+</style>
 ---
 
 # Custom Hooks for Extensions
 
 Reusable logic patterns
 
-```tsx {all|1-22|24-46}
+```tsx
 // src/shared/hooks/useStorage.ts
 import { useState, useEffect, useCallback } from 'react';
 
@@ -865,97 +1236,6 @@ export function useActiveTab() {
 }
 ```
 
----
-
-# Content Script with React
-
-Injecting React components into pages
-
-<div class="grid grid-cols-2 gap-6">
-
-```tsx {all|1-8|10-25|27-35}
-// src/content/main.tsx
-import { createRoot } from 'react-dom/client';
-import { ContentOverlay } from './ContentOverlay';
-
-// Create container for React
-const container = document.createElement('div');
-container.id = 'extension-root';
-document.body.appendChild(container);
-
-// Style isolation with Shadow DOM
-const shadow = container.attachShadow({ mode: 'open' });
-const mountPoint = document.createElement('div');
-shadow.appendChild(mountPoint);
-
-// Inject styles into shadow DOM
-const styleSheet = document.createElement('style');
-styleSheet.textContent = `
-  .overlay {
-    position: fixed;
-    z-index: 999999;
-    /* ... more styles */
-  }
-`;
-shadow.appendChild(styleSheet);
-
-// Mount React app
-const root = createRoot(mountPoint);
-root.render(<ContentOverlay />);
-
-// Cleanup on extension reload
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.action === 'unmount') {
-    root.unmount();
-    container.remove();
-  }
-});
-```
-
-```tsx
-// src/content/ContentOverlay.tsx
-import { useState, useEffect } from 'react';
-
-export function ContentOverlay() {
-  const [visible, setVisible] = useState(false);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMessage = (message: any) => {
-      if (message.action === 'showOverlay') {
-        setVisible(true);
-        setPosition(message.position);
-      }
-    };
-
-    chrome.runtime.onMessage.addListener(handleMessage);
-    return () => {
-      chrome.runtime.onMessage.removeListener(handleMessage);
-    };
-  }, []);
-
-  if (!visible) return null;
-
-  return (
-    <div 
-      className="overlay"
-      style={{ 
-        left: position.x, 
-        top: position.y 
-      }}
-    >
-      <div className="overlay-content">
-        <h3>Extension Overlay</h3>
-        <button onClick={() => setVisible(false)}>
-          Close
-        </button>
-      </div>
-    </div>
-  );
-}
-```
-
-</div>
 
 ---
 
@@ -1116,309 +1396,12 @@ export const useStore = create<ExtensionState>()(
 );
 ```
 
-<div>
-
-### Persistence Strategies
-
-<v-clicks>
-
-**Chrome Storage API**
-- Syncs across devices
-- Survives reinstalls
-- Limited to 5MB
-
-**IndexedDB**
-- Larger storage
-- Complex queries
-- Content script access
-
-**In-Memory**
-- Fast access
-- Lost on reload
-- Good for temp state
-
-</v-clicks>
 
 </div>
 
-</div>
-
----
-layout: section
-background: https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1920
----
-
-# Best Practices
-## Tips for Extension Development
 
 ---
 
-# Development Workflow
-
-Efficient extension development setup
-
-<div class="grid grid-cols-2 gap-8 mt-6">
-
-<div>
-
-### Hot Module Replacement
-
-```bash
-# Terminal 1: Build with watch
-npm run dev
-
-# The extension auto-reloads on changes
-```
-
-<div class="mt-6 p-4 bg-blue-500/20 rounded-lg border border-blue-500/50">
-
-**Tip**: Use `vite-plugin-web-extension` for seamless HMR
-
-```ts
-import webExtension from 'vite-plugin-web-extension';
-
-export default defineConfig({
-  plugins: [
-    react(),
-    webExtension({
-      manifest: 'manifest.json',
-    }),
-  ],
-});
-```
-
-</div>
-
-</div>
-
-<div>
-
-### Extension Developer Tools
-
-<v-clicks>
-
-1. **Chrome DevTools** - Inspect popup/background
-2. **React DevTools** - Component debugging
-3. **Redux DevTools** - State inspection
-4. **Console Logging** - Essential debugging
-
-</v-clicks>
-
-<div v-click class="mt-6 p-4 bg-amber-500/20 rounded-lg border border-amber-500/50">
-
-**Debug Background Workers**
-
-```ts
-// Open dedicated devtools
-chrome://extensions → 
-  Your Extension → 
-    "Inspect views: service worker"
-```
-
-</div>
-
-</div>
-
-</div>
-
----
-
-# Security Best Practices
-
-Keeping your extension safe
-
-<div class="grid grid-cols-2 gap-6 mt-6">
-
-<div class="space-y-4">
-
-<div class="p-4 bg-red-500/20 rounded-lg border border-red-500/50">
-
-### ❌ Never Do
-
-```js
-// Executing arbitrary code
-eval(userInput);
-
-// Inline event handlers
-element.innerHTML = 
-  `<div onclick="${code}">`;
-
-// Storing secrets in code
-const API_KEY = "sk-secret123";
-```
-
-</div>
-
-</div>
-
-<div class="space-y-4">
-
-<div class="p-4 bg-green-500/20 rounded-lg border border-green-500/50">
-
-### ✅ Always Do
-
-```js
-// Use Content Security Policy
-// manifest.json
-{
-  "content_security_policy": {
-    "extension_pages": 
-      "script-src 'self'; object-src 'self'"
-  }
-}
-
-// Sanitize user input
-import DOMPurify from 'dompurify';
-const clean = DOMPurify.sanitize(dirty);
-
-// Minimum permissions
-"permissions": ["activeTab"]
-// NOT: ["<all_urls>"]
-```
-
-</div>
-
-</div>
-
-</div>
-
-<div v-click class="mt-6 p-4 bg-purple-500/20 rounded-lg border border-purple-500/50">
-
-**Principle of Least Privilege**: Only request permissions you actually need, and prefer `activeTab` over broad host permissions when possible.
-
-</div>
-
----
-
-# Performance Optimization
-
-Building efficient extensions
-
-<div class="grid grid-cols-2 gap-8 mt-4">
-
-<div>
-
-### Bundle Size Matters
-
-```ts
-// vite.config.ts
-export default defineConfig({
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-        },
-      },
-    },
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-      },
-    },
-  },
-});
-```
-
-<v-click>
-
-### Tree Shaking
-
-```ts
-// ❌ Imports entire library
-import _ from 'lodash';
-
-// ✅ Only imports what's needed
-import debounce from 'lodash/debounce';
-```
-
-</v-click>
-
-</div>
-
-<div>
-
-### Memory Management
-
-```ts
-// Clean up event listeners
-useEffect(() => {
-  const handler = () => { /* ... */ };
-  chrome.tabs.onUpdated.addListener(handler);
-  
-  return () => {
-    chrome.tabs.onUpdated.removeListener(handler);
-  };
-}, []);
-
-// Avoid memory leaks in content scripts
-window.addEventListener('unload', () => {
-  cleanupResources();
-});
-```
-
-<v-click>
-
-<div class="mt-4 p-3 bg-blue-500/20 rounded border border-blue-500/50">
-
-**Service Worker Tips**
-- Use IndexedDB, not in-memory cache
-- Keep handlers lightweight
-- Avoid long-running tasks
-
-</div>
-
-</v-click>
-
-</div>
-
-</div>
-
----
-
-# Testing Extensions
-
-Ensuring quality and reliability
-
-```ts {all|2-15|17-32}
-// __tests__/popup.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react';
-import { vi } from 'vitest';
-import App from '../src/popup/App';
-
-// Mock Chrome APIs
-vi.mock('chrome', () => ({
-  storage: {
-    local: {
-      get: vi.fn().mockResolvedValue({ enabled: false }),
-      set: vi.fn().mockResolvedValue(undefined),
-    },
-  },
-  runtime: {
-    sendMessage: vi.fn(),
-  },
-}));
-
-describe('Popup App', () => {
-  it('renders and toggles state', async () => {
-    render(<App />);
-    
-    // Check initial state
-    expect(screen.getByText('Enable')).toBeInTheDocument();
-    
-    // Toggle
-    fireEvent.click(screen.getByText('Enable'));
-    
-    // Verify storage was updated
-    expect(chrome.storage.local.set).toHaveBeenCalledWith({
-      enabled: true,
-    });
-  });
-});
-```
-
----
 
 # Publishing Your Extension
 
@@ -1443,15 +1426,6 @@ Getting your extension to users
 
 </v-clicks>
 
-<div v-click class="mt-4 p-3 bg-yellow-500/20 rounded border border-yellow-500/50">
-
-⚠️ **Review Tips**
-- Clear privacy policy
-- Justify all permissions
-- No hidden functionality
-
-</div>
-
 </div>
 
 <div>
@@ -1461,7 +1435,7 @@ Getting your extension to users
 <div class="space-y-3">
 
 <div class="p-3 bg-orange-500/20 rounded-lg border border-orange-500/30 flex items-center gap-3">
-  <carbon:logo-firefox class="text-2xl text-orange-400" />
+  <logos:firefox class="text-2xl text-orange-400" />
   <div>
     <div class="font-semibold">Firefox Add-ons</div>
     <div class="text-sm opacity-70">addons.mozilla.org</div>
@@ -1469,7 +1443,7 @@ Getting your extension to users
 </div>
 
 <div class="p-3 bg-blue-500/20 rounded-lg border border-blue-500/30 flex items-center gap-3">
-  <carbon:edge class="text-2xl text-blue-400" />
+  <logos:microsoft-edge class="text-2xl text-blue-400" />
   <div>
     <div class="font-semibold">Edge Add-ons</div>
     <div class="text-sm opacity-70">microsoftedge.microsoft.com</div>
@@ -1477,7 +1451,7 @@ Getting your extension to users
 </div>
 
 <div class="p-3 bg-green-500/20 rounded-lg border border-green-500/30 flex items-center gap-3">
-  <carbon:application class="text-2xl text-green-400" />
+  <mdi:application class="text-2xl text-green-400" />
   <div>
     <div class="font-semibold">Self-Distribution</div>
     <div class="text-sm opacity-70">Enterprise & side-loading</div>
