@@ -910,14 +910,13 @@ my-extension/
 ---
 layout: default
 transition: fade-out
-clicks: 2
 ---
 
-# Build Tool Heroes
+# Build tool landscape
 
-Pick your champion before configuring the build pipeline.
+Bundlers at a glance.
 
-<BuildHeroes :clicks="$clicks" />
+<HeroSelector />
 
 ---
 
