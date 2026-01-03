@@ -919,6 +919,17 @@ Bundlers at a glance.
 <HeroSelector />
 
 ---
+layout: default
+transition: fade-out
+---
+
+# Build tool landscape
+
+Focus on the short list.
+
+<HeroSelector :start-index="2" :min-index="1" :max-index="2" :direction="-1" />
+
+---
 
 # Vite Configuration for Extensions
 

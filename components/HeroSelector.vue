@@ -38,12 +38,39 @@ const heroes: Hero[] = [
   },
 ];
 
-const activeIndex = ref(0);
+const props = withDefaults(
+  defineProps<{
+    startIndex?: number;
+    minIndex?: number;
+    maxIndex?: number;
+    direction?: 1 | -1;
+  }>(),
+  {
+    startIndex: 0,
+    minIndex: 0,
+    direction: 1,
+  },
+);
+
+const minIndex = computed(() => Math.max(0, props.minIndex));
+const maxIndex = computed(() =>
+  props.maxIndex === undefined
+    ? heroes.length - 1
+    : Math.min(props.maxIndex, heroes.length - 1),
+);
+
+const activeIndex = ref(props.startIndex);
 const isActiveSlide = useIsSlideActive();
-const maxIndex = computed(() => heroes.length - 1);
-const canAdvance = computed(() => activeIndex.value < maxIndex.value);
+const canAdvance = computed(() =>
+  props.direction === 1
+    ? activeIndex.value < maxIndex.value
+    : activeIndex.value > minIndex.value,
+);
 
 const selectHero = (index: number) => {
+  if (index < minIndex.value || index > maxIndex.value) {
+    return;
+  }
   activeIndex.value = index;
 };
 
@@ -55,18 +82,27 @@ const onKeyDown = (event: KeyboardEvent) => {
   if (event.key === 'ArrowRight' && canAdvance.value) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    activeIndex.value += 1;
+    activeIndex.value += props.direction;
   }
 
-  if (event.key === 'ArrowLeft' && activeIndex.value > 0) {
+  if (event.key === 'ArrowLeft') {
+    const canReverse = props.direction === 1
+      ? activeIndex.value > minIndex.value
+      : activeIndex.value < maxIndex.value;
+    if (!canReverse) {
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
-    activeIndex.value -= 1;
+    activeIndex.value -= props.direction;
   }
 };
 
 onSlideEnter(() => {
-  activeIndex.value = 0;
+  activeIndex.value = Math.min(
+    Math.max(props.startIndex, minIndex.value),
+    maxIndex.value,
+  );
 });
 
 onMounted(() => {
