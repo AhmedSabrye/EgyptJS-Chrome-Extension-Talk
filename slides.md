@@ -910,24 +910,20 @@ my-extension/
 ---
 layout: default
 transition: fade-out
+clicks: 2
 ---
 
-# Build tool landscape
-
-Bundlers at a glance.
 
 <HeroSelector />
 
 ---
 layout: default
 transition: fade-out
+clicks: 1
 ---
 
-# Build tool landscape
 
-Focus on the short list.
-
-<HeroSelector :start-index="2" :min-index="1" :max-index="2" :direction="-1" />
+<HeroSelector :start-index="2" :direction="-1" :max-moves="1" />
 
 ---
 
@@ -1056,6 +1052,45 @@ Zero-config approach using manifest as entry point
 }
 </style>
 ---
+clicks: 3
+---
+
+# React Framework
+
+Focus on the React stack before diving into code.
+
+<HeroSelector
+  :heroes="[
+    {
+      name: 'React',
+      tagline: 'Hooks + JSX',
+      accent: '#61dafb',
+      glow: 'rgba(97, 218, 251, 0.45)',
+      gradient: 'linear-gradient(140deg, rgba(20, 42, 58, 0.95), rgba(10, 12, 18, 0.95))',
+      icon: 'i-logos:react',
+    },
+    {
+      name: 'Vue',
+      tagline: 'Progressive core',
+      accent: '#42b883',
+      glow: 'rgba(66, 184, 131, 0.4)',
+      gradient: 'linear-gradient(140deg, rgba(18, 48, 34, 0.95), rgba(10, 12, 18, 0.95))',
+      icon: 'i-logos:vue',
+    },
+    {
+      name: 'Svelte',
+      tagline: 'Compile-time magic',
+      accent: '#ff3e00',
+      glow: 'rgba(255, 62, 0, 0.4)',
+      gradient: 'linear-gradient(140deg, rgba(58, 20, 12, 0.95), rgba(10, 12, 18, 0.95))',
+      icon: 'i-logos:svelte-icon',
+    },
+  ]"
+  :start-index="0"
+  :max-moves="3"
+/>
+
+---
 
 # React Extension Popup
 
@@ -1167,6 +1202,45 @@ export default function App() {
 }
 ```
 ````
+
+---
+clicks: 1
+---
+
+# Vue Framework
+
+Focus on the Vue stack before diving into code.
+
+<HeroSelector
+  :heroes="[
+    {
+      name: 'React',
+      tagline: 'Hooks + JSX',
+      accent: '#61dafb',
+      glow: 'rgba(97, 218, 251, 0.45)',
+      gradient: 'linear-gradient(140deg, rgba(20, 42, 58, 0.95), rgba(10, 12, 18, 0.95))',
+      icon: 'i-logos:react',
+    },
+    {
+      name: 'Vue',
+      tagline: 'Progressive core',
+      accent: '#42b883',
+      glow: 'rgba(66, 184, 131, 0.4)',
+      gradient: 'linear-gradient(140deg, rgba(18, 48, 34, 0.95), rgba(10, 12, 18, 0.95))',
+      icon: 'i-logos:vue',
+    },
+    {
+      name: 'Svelte',
+      tagline: 'Compile-time magic',
+      accent: '#ff3e00',
+      glow: 'rgba(255, 62, 0, 0.4)',
+      gradient: 'linear-gradient(140deg, rgba(58, 20, 12, 0.95), rgba(10, 12, 18, 0.95))',
+      icon: 'i-logos:svelte-icon',
+    },
+  ]"
+  :start-index="0"
+  :max-moves="1"
+/>
 
 ---
 

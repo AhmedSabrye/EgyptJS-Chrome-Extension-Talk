@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { onSlideEnter, useIsSlideActive } from '@slidev/client';
+import { computed, ref, watchEffect } from 'vue';
+import { useSlideContext } from '@slidev/client';
 
 type Hero = {
   name: string;
@@ -11,7 +11,7 @@ type Hero = {
   icon: string;
 };
 
-const heroes: Hero[] = [
+const defaultHeroes: Hero[] = [
   {
     name: 'Webpack',
     tagline: 'Configurable powerhouse',
@@ -40,77 +40,77 @@ const heroes: Hero[] = [
 
 const props = withDefaults(
   defineProps<{
+    heroes?: Hero[];
+    clicks?: number;
     startIndex?: number;
-    minIndex?: number;
-    maxIndex?: number;
     direction?: 1 | -1;
+    bounce?: boolean;
+    maxMoves?: number;
   }>(),
   {
     startIndex: 0,
-    minIndex: 0,
     direction: 1,
+    bounce: false,
   },
 );
 
-const minIndex = computed(() => Math.max(0, props.minIndex));
-const maxIndex = computed(() =>
-  props.maxIndex === undefined
-    ? heroes.length - 1
-    : Math.min(props.maxIndex, heroes.length - 1),
+const heroList = computed(() => (props.heroes?.length ? props.heroes : defaultHeroes));
+const minIndex = computed(() => 0);
+const maxIndex = computed(() => Math.max(0, heroList.value.length - 1));
+const resolvedMaxMoves = computed(() =>
+  props.maxMoves === undefined
+    ? Math.max(0, heroList.value.length - 1)
+    : Math.max(0, props.maxMoves),
 );
 
-const activeIndex = ref(props.startIndex);
-const isActiveSlide = useIsSlideActive();
-const canAdvance = computed(() =>
-  props.direction === 1
-    ? activeIndex.value < maxIndex.value
-    : activeIndex.value > minIndex.value,
-);
+const { $clicks } = useSlideContext();
+const currentClicks = computed(() => props.clicks ?? $clicks.value ?? 0);
+
+const baseIndex = ref(props.startIndex);
+const baseClicks = ref(currentClicks.value);
 
 const selectHero = (index: number) => {
   if (index < minIndex.value || index > maxIndex.value) {
     return;
   }
-  activeIndex.value = index;
+  baseIndex.value = index;
+  baseClicks.value = currentClicks.value;
 };
 
-const onKeyDown = (event: KeyboardEvent) => {
-  if (!isActiveSlide.value) {
-    return;
+watchEffect(() => {
+  const clampedStart = Math.min(Math.max(props.startIndex, minIndex.value), maxIndex.value);
+  if (currentClicks.value === 0 && baseClicks.value !== 0) {
+    baseIndex.value = clampedStart;
+    baseClicks.value = 0;
   }
+});
 
-  if (event.key === 'ArrowRight' && canAdvance.value) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    activeIndex.value += props.direction;
+const getBouncedIndex = (start: number, steps: number) => {
+  const range = maxIndex.value - minIndex.value + 1;
+  if (range <= 1) {
+    return start;
   }
-
-  if (event.key === 'ArrowLeft') {
-    const canReverse = props.direction === 1
-      ? activeIndex.value > minIndex.value
-      : activeIndex.value < maxIndex.value;
-    if (!canReverse) {
-      return;
-    }
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    activeIndex.value -= props.direction;
-  }
+  const cycle = range * 2 - 2;
+  const offset = ((start - minIndex.value + steps) % cycle + cycle) % cycle;
+  const normalized = offset < range ? offset : cycle - offset;
+  return minIndex.value + normalized;
 };
 
-onSlideEnter(() => {
-  activeIndex.value = Math.min(
-    Math.max(props.startIndex, minIndex.value),
-    maxIndex.value,
-  );
-});
+const getWrappedIndex = (start: number, steps: number) => {
+  const range = maxIndex.value - minIndex.value + 1;
+  if (range <= 1) {
+    return start;
+  }
+  const offset = ((start - minIndex.value + steps) % range + range) % range;
+  return minIndex.value + offset;
+};
 
-onMounted(() => {
-  window.addEventListener('keydown', onKeyDown, { capture: true });
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeyDown, { capture: true });
+const activeIndex = computed(() => {
+  const steps = Math.min(resolvedMaxMoves.value, Math.max(0, currentClicks.value - baseClicks.value));
+  if (props.bounce) {
+    return getBouncedIndex(baseIndex.value, steps * props.direction);
+  }
+  return getWrappedIndex(baseIndex.value, steps * props.direction);
 });
 </script>
 
@@ -118,7 +118,7 @@ onBeforeUnmount(() => {
   <div class="hero-selector">
     <div class="hero-stage">
       <button
-        v-for="(hero, index) in heroes"
+        v-for="(hero, index) in heroList"
         :key="hero.name"
         class="hero-card"
         :class="{ active: index === activeIndex }"
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
       </button>
     </div>
     <div class="hero-hint">
-      Press ←/→ to cycle, or click a hero.
+      Select your bundler
     </div>
   </div>
 </template>
@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 1;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 1.3rem;
   color: rgba(248, 250, 252, 0.6);
 }
 
