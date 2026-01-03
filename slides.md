@@ -5,7 +5,7 @@ title: Developing Extensions with Frontend Frameworks
 info: |
   ## Browser Extension Development
   Building modern browser extensions using frontend frameworks
-class: text-center
+class: text-center hero-slide
 drawings:
   persist: false
 transition: slide-left
@@ -19,13 +19,7 @@ lineNumbers: true
 
 Building Modern Browser Extensions
 
-<div class="pt-12">
-  <span @click="$slidev.nav.next" class="px-2 py-1 rounded cursor-pointer" hover="bg-white bg-opacity-10">
-    Press Space to Continue <mdi:arrow-right class="inline"/>
-  </span>
-</div>
-
-<div class="abs-br m-6 flex gap-2">
+<div class="abs-br m-6 flex gap-2 icon-links">
   <a href="https://github.com" target="_blank" class="text-xl slidev-icon-btn opacity-50 !border-none !hover:text-white">
     <mdi:github />
   </a>
@@ -34,12 +28,13 @@ Building Modern Browser Extensions
 ---
 transition: fade-out
 layout: intro
+class: agenda-slide
 ---
 
 # Agenda
 
-<div class="grid grid-cols-2 gap-8 mt-8">
-<div>
+<div class="grid grid-cols-2 gap-8 mt-8 agenda-grid">
+<div class="agenda-card glass-panel fade-up">
 
 ## Part 1: Extension Basics
 - 🧩 Extension Architecture
@@ -48,7 +43,7 @@ layout: intro
 - 💬 Message Passing
 
 </div>
-<div>
+<div class="agenda-card glass-panel fade-up" style="animation-delay: .08s;">
 
 ## Part 2: Frontend Frameworks
 - ⚛️ React in Extensions
@@ -62,23 +57,166 @@ layout: intro
 ---
 layout: section
 background: https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=1920
+class: section-break
 ---
 
 # Part 1
-## Extension Architecture Fundamentals
+## Extension Architecture
 
+
+---
+layout: default
+---
+
+# Main Components of an Extension
+
+The building blocks of every browser extension
+
+<div class="grid grid-cols-2 gap-6 mt-6">
+
+<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-amber-900/40 to-amber-600/20 border border-amber-500/30 hover:border-amber-400/50 transition-all duration-300 hover:scale-[1.02]">
+  <div class="flex items-center gap-3 mb-3">
+    <div class="p-2 rounded-lg bg-amber-500/20">
+      <mdi:file-document-outline class="text-amber-400 text-2xl" />
+    </div>
+    <h3 class="text-xl font-bold text-amber-300">manifest.json</h3>
+  </div>
+  <p class="text-sm text-slate-300 leading-relaxed">
+    The <strong>configuration file</strong> that defines your extension's metadata, permissions, and entry points.
+  </p>
+  <div class="mt-3 text-xs text-amber-400/70 flex items-center gap-1">
+    <mdi:information-outline /> Required for all extensions
+  </div>
+</div>
+
+<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-purple-900/40 to-purple-600/20 border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 hover:scale-[1.02]">
+  <div class="flex items-center gap-3 mb-3">
+    <div class="p-2 rounded-lg bg-purple-500/20">
+      <mdi:application-outline class="text-purple-400 text-2xl" />
+    </div>
+    <h3 class="text-xl font-bold text-purple-300">popup.html</h3>
+  </div>
+  <p class="text-sm text-slate-300 leading-relaxed">
+    The <strong>popup UI</strong> that appears when clicking the extension icon. Handles user interactions and displays information.
+  </p>
+  <div class="mt-3 text-xs text-purple-400/70 flex items-center gap-1">
+    <mdi:eye-outline /> User-facing interface
+  </div>
+</div>
+
+<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-blue-900/40 to-blue-600/20 border border-blue-500/30 hover:border-blue-400/50 transition-all duration-300 hover:scale-[1.02]">
+  <div class="flex items-center gap-3 mb-3">
+    <div class="p-2 rounded-lg bg-blue-500/20">
+      <mdi:cog-outline class="text-blue-400 text-2xl" />
+    </div>
+    <h3 class="text-xl font-bold text-blue-300">background.js</h3>
+  </div>
+  <p class="text-sm text-slate-300 leading-relaxed">
+    The <strong>service worker</strong> that runs in the background. Handles events, and coordinates between components.
+  </p>
+  <div class="mt-3 text-xs text-blue-400/70 flex items-center gap-1">
+    <mdi:timer-outline /> Event-driven, auto-sleeps
+  </div>
+</div>
+
+<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-emerald-900/40 to-emerald-600/20 border border-emerald-500/30 hover:border-emerald-400/50 transition-all duration-300 hover:scale-[1.02]">
+  <div class="flex items-center gap-3 mb-3">
+    <div class="p-2 rounded-lg bg-emerald-500/20">
+      <mdi:code-tags class="text-emerald-400 text-2xl" />
+    </div>
+    <h3 class="text-xl font-bold text-emerald-300">content.js</h3>
+  </div>
+  <div class="flex flex-col justify-between">
+  <p class="text-sm text-slate-300 leading-relaxed">
+    Injected into <strong>web pages</strong> to interact with DOM elements.
+  </p>
+  <div class="mt-3 text-xs text-emerald-400/70 flex items-center gap-1">
+    <mdi:web /> Interacts with page DOM
+  </div>
+  </div>
+</div>
+
+</div>
+
+<style>
+.component-card {
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+.component-card:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+</style>
+
+---
+transition: slide-up
+---
+
+
+# Browser Extension Architecture
+
+The core components of a modern browser extension
+
+<v-switch>
+<template #0>
+```mermaid {scale: 0.8}
+graph TB
+    subgraph Extension["Browser Extension"]
+        M[Manifest.json] --> BG[Background Script]
+        M --> CS[Content Scripts]
+        M --> P[Popup UI]
+        M --> O[Options Page]
+    end
+
+```
+</template>
+
+<template #1>
+```mermaid {scale: 0.7}
+graph TB
+    subgraph Extension["Browser Extension"]
+        BG[Background Script]
+        CS[Content Scripts]
+        P[Popup UI]
+        O[Options Page]
+        
+        BG <--> CS
+        BG <--> P
+        BG <--> O
+    end
+    
+    subgraph Browser["Browser APIs"]
+        T[Tabs API]
+        S[Storage API]
+        R[Runtime API]
+    end
+    
+    BG --> T
+    BG --> S
+    BG --> R
+```
+</template>
+</v-switch>
+
+<style>
+.slidev-layout {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+</style>
 
 ---
 layout: default
 layoutClass: gap-8
 ---
 
-# Manifest V3
+<div class="absolute right-16 top-24 z-10 max-w-md p-6 glass-panel rounded-xl shadow-2xl border border-white/10 text-right">
+  <h1 class="text-4xl font-bold mb-2 !border-none">Manifest V3</h1>
+  <p class="text-lg opacity-80">The configuration heart of your extension</p>
+</div>
 
-The configuration heart of your extension
+<div class="code-scroll code-panel glass-panel panel-animate">
 
-<div class="code-scroll">
-```json {all|2|3|4-8|9-20|21-24|all}
+```json {all|2|3-8|9-20|21-24|all}
 {
   "manifest_version": 3,
   "name": "My Extension",
@@ -112,19 +250,18 @@ The configuration heart of your extension
   .col-left{
   font-size: 10px;
 }
-.code-scroll{
-  max-height: 400px;
-  overflow-y: scroll;
+.code-scroll :deep(.slidev-code){
+  max-height: 900px;
+  overflow-y: visible !important;
 }
 </style>
 
 ---
 layout: default
 ---
-
 # Manifest V2 vs V3
 
-<table class="w-full">
+<table class="w-full data-table panel-animate">
   <thead>
     <tr>
       <th>Area</th>
@@ -198,9 +335,28 @@ th {
 }
 </style>
 
+
+<style>
+table {
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+table, th, td {
+  border: 1px solid #2f5579ff;
+}
+th, td {
+  padding: 8px;
+  text-align: left;
+}
+th {
+  background-color: #2f5579ff;
+}
+</style>
+
 ---
 layout: two-cols
 layoutClass: gap-4
+transition: slide-right
 ---
 
 ## Network Request Handling
@@ -222,7 +378,7 @@ chrome.webRequest
 </v-click>
 ::right::
 
-<div class="code-xs">
+<div class="code-xs glass-panel code-panel panel-animate">
 <v-click>
 ```json
 // manifest.json
@@ -272,11 +428,12 @@ chrome.webRequest
 
 ---
 layout: default
+transition: slide-up
 ---
 
 # Manifest V2 vs V3
 
-<table class="w-full">
+<table class="w-full data-table panel-animate">
   <thead>
     <tr>
       <th>Area</th>
@@ -351,66 +508,6 @@ th {
 </style>
 
 
----
-transition: slide-up
----
-
-
-# Browser Extension Architecture
-
-The core components of a modern browser extension
-
-<v-switch>
-<template #0>
-```mermaid {scale: 0.5}
-graph TB
-    subgraph Extension["Browser Extension"]
-        M[Manifest.json] --> BG[Background Script]
-        M --> CS[Content Scripts]
-        M --> P[Popup UI]
-        M --> O[Options Page]
-    end
-    
-    subgraph Browser["Browser APIs"]
-        T[Tabs API]
-        S[Storage API]
-        R[Runtime API]
-    end
-```
-</template>
-<template #1>
-```mermaid {scale: 0.5}
-graph TB
-    subgraph Extension["Browser Extension"]
-        M[Manifest.json]
-        BG[Background Script]
-        CS[Content Scripts]
-        P[Popup UI]
-        O[Options Page]
-        
-        BG <--> CS
-        BG <--> P
-        BG <--> O
-    end
-    
-    subgraph Browser["Browser APIs"]
-        T[Tabs API]
-        S[Storage API]
-        R[Runtime API]
-    end
-    
-    BG --> T
-    BG --> S
-    BG --> R
-```
-</template>
-</v-switch>
-
-<style>
-.slidev-layout {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-}
-</style>
 
 ---
 
@@ -421,7 +518,7 @@ Injecting code into web pages
 <div class="grid grid-cols-2 gap-8 contentoie">
 <div>
 
-```js {all|1-4|6-14|16-22}
+```js {all|1-4|6-10|12-19}
 // content.js
 // Runs in the context of web pages
 
@@ -429,16 +526,13 @@ console.log('Content script loaded!');
 
 // Access and modify the DOM
 const highlightElements = () => {
-  document.querySelectorAll('h1, h2, h3')
-    .forEach(el => {
-      el.style.backgroundColor = 
-        'rgba(255, 255, 0, 0.3)';
-    });
+  document.querySelector('h1')
+    .style.backgroundColor = 'rgba(255, 255, 0, 0.3)';
 };
 
 // Listen for messages from background
 chrome.runtime.onMessage.addListener(
-  (message, sender, sendResponse) => {
+  (message, _, sendResponse) => {
     if (message.action === 'highlight') {
       highlightElements();
       sendResponse({ success: true });
@@ -452,6 +546,8 @@ chrome.runtime.onMessage.addListener(
 </div>
 
 
+---
+transition: slide-up
 ---
 
 <div>
@@ -492,12 +588,14 @@ graph TD
 
 
 ---
+transition: slide-up
+---
 
 # Background Service Workers
 
 The central hub of your extension
 
-```ts {all|1-5|7-15|17-27|all}
+```ts {all|1-5|7-15|all}
 // background.js (Service Worker)
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Extension installed!');
@@ -510,29 +608,17 @@ chrome.runtime.onMessage.addListener(
     switch (message.action) {
       case 'captureTab':
         handleCapture(sendResponse);
-        return true; // Keep channel open for async
-      case 'getData':
-        sendResponse(processData(message.data));
+        return true; 
     }
 });
 
-// React to tab events
-chrome.tabs.onUpdated.addListener(
-  (tabId, changeInfo, tab) => {
-    if (changeInfo.status === 'complete') {
-      chrome.tabs.sendMessage(tabId, {
-        action: 'pageLoaded',
-        url: tab.url
-      });
-    }
-});
 ```
 
-<div class="absolute bottom-8 right-8">
+<div class="absolute bottom-12 right-12">
 
 <v-click>
 
-```mermaid {scale: 0.5}
+```mermaid 
 stateDiagram-v2
     [*] --> Idle
     Idle --> Active: Event
@@ -545,6 +631,8 @@ stateDiagram-v2
 
 </div>
 
+---
+transition: slide-up
 ---
 
 # Message Passing
@@ -630,6 +718,7 @@ sequenceDiagram
 ---
 layout: section
 background: https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1920
+class: section-break
 ---
 
 # Part 2
@@ -703,7 +792,7 @@ layoutClass: gap-8
 
 Organizing a framework-based extension
 
-```bash {all|2-5|6-9|10-12|13-16|17-18}
+```bash {all|2-5|6-9|10-12|13-16|17-18|19-20}
 my-extension/
 ├── src/
 │   ├── popup/
@@ -730,7 +819,7 @@ my-extension/
 
 <div class="mt-10">
 
-## Entry Points
+<!-- ## Entry Points
 
 <v-switch transition="fade" mode="out-in">
 
@@ -769,7 +858,7 @@ my-extension/
 
 </template>
 
-</v-switch>
+</v-switch> -->
 
 </div>
 
@@ -883,6 +972,11 @@ Zero-config approach using manifest as entry point
 ```
 
 ````
+<!-- <div v-click class="absolute right-5 bottom-5 w-42">
+  <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExcXl1OWtrMWRlMjFxc2NsOWhodDhicXNlNWNzMWt0azFxeDJkN3NrMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/cJMlR1SsCSkUjVY3iK/giphy.gif" />
+
+<p class="absolute top-0 text-center w-full font-bold text-2xl text-white">Apple</p>
+</div> -->
 
 <div class="absolute bottom-4 left-4 right-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30 text-sm">
 💡 Parcel automatically resolves imported React files from the manifest entry points.
@@ -903,13 +997,12 @@ Building an interactive popup UI
 ````md magic-move {lines: true}
 ```tsx
 // src/popup/App.tsx - Basic structure
-import { useState } from 'react';
 
 export default function App() {
   return (
     <div className="popup-container">
       <h1>My Extension</h1>
-      <p>Status: {enabled ? 'Active' : 'Inactive'}</p>
+      <p>Status: Whatever</p>
     </div>
   );
 }
@@ -917,69 +1010,51 @@ export default function App() {
 
 ```tsx
 // src/popup/App.tsx - Basic structure
+
+export default function App() {
+  return (
+    <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
+      <h1>My Extension</h1>
+      <p>Status: Whatever</p>
+    </div>
+  );
+}
+```
+```tsx 
+// src/popup/App.tsx - With state
 import { useState } from 'react';
 
 export default function App() {
+  const [enabled, setEnabled] = useState(false);
+
+  const handleToggle = () => {
+      const newValue = !enabled;
+      setEnabled(newValue);
+    };
+
+
   return (
     <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
       <h1>My Extension</h1>
-      <p>Status: {enabled ? 'Active' : 'Inactive'}</p>
+      <button onClick={handleToggle}>
+        {enabled ? 'Disable' : 'Enable'}
+      </button>
     </div>
   );
 }
 ```
 
-```tsx
+```tsx 
 // src/popup/App.tsx - With state
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 export default function App() {
   const [enabled, setEnabled] = useState(false);
   
-  useEffect(() => {
-    chrome.storage.local.get(['enabled'], (result) => {
-      setEnabled(result.enabled ?? false);
-    });
-  }, []);
-
-  return (
-    <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
-      <h1>My Extension</h1>
-      <p>Status: {enabled ? 'Active' : 'Inactive'}</p>
-    </div>
-  );
-}
-```
-````
-
---- 
-scroll: true
----
-
-```tsx
-// src/popup/App.tsx - Full implementation
-import { useState, useEffect } from 'react';
-
-export default function App() {
-  const [enabled, setEnabled] = useState(false);
-  const [status, setStatus] = useState('idle');
-  
-  useEffect(() => {
-    chrome.storage.local.get(['enabled'], (result) => {
-      setEnabled(result.enabled ?? false);
-    });
-  }, []);
-
-  const handleToggle = async () => {
-    const newValue = !enabled;
-    await chrome.storage.local.set({ enabled: newValue });
-    setEnabled(newValue);
-    
-    // Notify background
-    chrome.runtime.sendMessage({ 
-      action: 'toggle', 
-      enabled: newValue 
-    });
+  const handleToggle = () => {
+      const newValue = !enabled;
+      setEnabled(newValue);
+      chrome.runtime.sendMessage({ action: 'setEnabled', enabled: newValue });
   };
 
   return (
@@ -993,21 +1068,93 @@ export default function App() {
 }
 ```
 
-<style scoped>
-.slidev-code {
-  font-size:.75rem;
-  line-height: 1.2;
-  max-height: calc(100vh - 500px);
-  overflow-y: scroll;
+```tsx 
+// src/popup/App.tsx - With state
+import { useState, useEffect } from 'react';
+
+export default function App() {
+  const [enabled, setEnabled] = useState(false);
+  
+  const handleToggle = () => {
+      const newValue = !enabled;
+      setEnabled(newValue);
+      chrome.runtime.sendMessage({ action: 'setEnabled', enabled: newValue });
+      chrome.storage.local.set({ enabled: newValue });
+    };
+
+  useEffect(() => {
+    chrome.storage.local.get(['enabled'], (result) => {
+      setEnabled(result.enabled ?? false);
+    });
+  }, []);
+
+
+  return (
+    <div className="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
+      <h1>My Extension</h1>
+      <button onClick={handleToggle}>
+        {enabled ? 'Disable' : 'Enable'}
+      </button>
+    </div>
+  );
 }
-</style>
+```
+````
+
 ---
 
 # Vue.js Extension Popup
 
 Alternative framework approach
 
-<div class="grid grid-cols-2 gap-6">
+````md magic-move {lines: true}
+
+
+```vue 
+<!-- src/popup/App.vue -->
+<template>
+  <div class="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
+    <h1>{{ title }}</h1>
+    
+    <div class="bg-slate-200 p-2 rounded-2xl border border-slate-200">
+      <span :class="statusClass">
+        {{ enabled ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+    
+    <button @click="handleToggle" class="bg-slate-200 p-2 rounded-2xl border border-slate-200">
+      {{ enabled ? 'Disable' : 'Enable' }}
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue';
+
+const title = 'My Extension';
+const enabled = ref(false);
+
+const statusClass = computed(() => ({
+  'status-active': enabled.value,
+  'status-inactive': !enabled.value,
+}));
+
+onMounted(async () => {
+  const result = await chrome.storage.local.get(['enabled']);
+  enabled.value = result.enabled ?? false;
+});
+
+const handleToggle = async () => {
+  enabled.value = !enabled.value;
+  await chrome.storage.local.set({ enabled: enabled.value });
+  chrome.runtime.sendMessage({ 
+    action: 'toggle', 
+    enabled: enabled.value 
+  });
+};
+</script>
+```
+
 
 ```vue 
 <!-- src/popup/App.vue -->
@@ -1053,52 +1200,51 @@ const handleToggle = async () => {
 };
 </script>
 ```
+```vue 
+<!-- src/popup/App.vue -->
+<template>
+  <div class="text-center text-slate-800 p-4 rounded-3xl flex flex-col gap-5 border border-slate-200 shadow-lg">
+    <h1>{{ title }}</h1>
+    
+    <div class="bg-slate-200 p-2 rounded-2xl border border-slate-200">
+      <span :class="statusClass">
+        {{ enabled ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+    
+    <button @click="handleToggle" class="bg-slate-200 p-2 rounded-2xl border border-slate-200">
+      {{ enabled ? 'Disable' : 'Enable' }}
+    </button>
+  </div>
+</template>
 
-```vue
-<style scoped>
-.popup-container {
-  width: 320px;
-  padding: 20px;
-  background: linear-gradient(
-    135deg, 
-    #1a1a2e 0%, 
-    #16213e 100%
-  );
-}
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue';
 
-.status-card {
-  padding: 12px;
-  border-radius: 8px;
-  background: rgba(255,255,255,0.1);
-  margin: 16px 0;
-}
+const title = 'My Extension';
+const enabled = ref(false);
 
-.status-active {
-  color: #4ade80;
-}
+const statusClass = computed(() => ({
+  'status-active': enabled.value,
+  'status-inactive': !enabled.value,
+}));
 
-.status-inactive {
-  color: #f87171;
-}
+onMounted(async () => {
+  const result = await chrome.storage.local.get(['enabled']);
+  enabled.value = result.enabled ?? false;
+});
 
-.toggle-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-  background: #3b82f6;
-  color: white;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.toggle-btn:hover {
-  background: #2563eb;
-  transform: translateY(-1px);
-}
-</style>
+const handleToggle = async () => {
+  enabled.value = !enabled.value;
+  await chrome.storage.local.set({ enabled: enabled.value });
+  chrome.runtime.sendMessage({ 
+    action: 'toggle', 
+    enabled: enabled.value 
+  });
+};
+</script>
 ```
-
-</div>
+````
 
 ---
 
@@ -1106,7 +1252,6 @@ const handleToggle = async () => {
 
 Type-safe extension development
 
-<div class="grid grid-cols-2 gap-6 mt-4">
 
 ```ts 
 // src/shared/types/messages.ts
@@ -1121,59 +1266,20 @@ export interface CaptureMessage extends MessageBase {
   quality: number;
 }
 
-export type ExtensionMessage = 
-  | CaptureMessage;
+export type ExtensionMessage = Whatever | CaptureMessage;
 
 // Type-safe message sender
-export const sendMessage = <T extends CaptureMessage>(
+export const sendMessage = <T extends ExtensionMessage>(
   message: T
 ): Promise<unknown> => {
   return chrome.runtime.sendMessage(message);
 };
 ```
 
-```ts
-// src/shared/types/chrome.d.ts
-
-/// <reference types="chrome" />
-
-declare namespace chrome.storage {
-  interface StorageArea {
-    get<T extends Record<string, unknown>>(
-      keys: (keyof T)[]
-    ): Promise<T>;
-    
-    set<T extends Record<string, unknown>>(
-      items: T
-    ): Promise<void>;
-  }
-}
-
-// Usage in components
-interface StorageState {
-  enabled: boolean;
-  theme: 'light' | 'dark';
-  settings: {
-    autoCapture: boolean;
-    quality: number;
-  };
-}
-
-// Type-safe storage access
-const getState = async (): Promise<StorageState> => {
-  return chrome.storage.local.get<StorageState>([
-    'enabled', 
-    'theme', 
-    'settings'
-  ]);
-};
-```
-
-</div>
 
 <style scoped>
 .slidev-code {
-  font-size:.50rem !important;
+  font-size:.75rem !important;
   line-height: 1.2 !important;
 }
 </style>
@@ -1182,6 +1288,67 @@ const getState = async (): Promise<StorageState> => {
 # Custom Hooks for Extensions
 
 Reusable logic patterns
+
+<div class="whatt">
+
+````md magic-move {lines:true}
+
+```tsx
+// src/shared/hooks/useStorage.ts
+import { useState, useEffect, useCallback } from 'react';
+
+export function useStorage<T>(key: string, defaultValue: T) {
+  const [value, setValue] = useState<T>(defaultValue);
+  const [loading, setLoading] = useState(true);
+
+}
+```
+
+```tsx
+// src/shared/hooks/useStorage.ts
+import { useState, useEffect, useCallback } from 'react';
+
+export function useStorage<T>(key: string, defaultValue: T) {
+  const [value, setValue] = useState<T>(defaultValue);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    chrome.storage.local.get([key]).then((result) => {
+      if (result[key] !== undefined) {
+        setValue(result[key]);
+      }
+      setLoading(false);
+    });
+  }, [key]);
+
+}
+```
+
+
+```tsx
+// src/shared/hooks/useStorage.ts
+import { useState, useEffect, useCallback } from 'react';
+
+export function useStorage<T>(key: string, defaultValue: T) {
+  const [value, setValue] = useState<T>(defaultValue);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    chrome.storage.local.get([key]).then((result) => {
+      if (result[key] !== undefined) {
+        setValue(result[key]);
+      }
+      setLoading(false);
+    });
+  }, [key]);
+
+  const updateValue = useCallback(async (newValue: T) => {
+    await chrome.storage.local.set({ [key]: newValue });
+    setValue(newValue);
+  }, [key]);
+
+}
+```
 
 ```tsx
 // src/shared/hooks/useStorage.ts
@@ -1207,7 +1374,10 @@ export function useStorage<T>(key: string, defaultValue: T) {
 
   return [value, updateValue, loading] as const;
 }
+```
 
+
+```tsx
 // src/shared/hooks/useActiveTab.ts
 import { useState, useEffect } from 'react';
 
@@ -1235,7 +1405,19 @@ export function useActiveTab() {
   return tab;
 }
 ```
+````
 
+</div>
+
+<style scoped>
+.whatt :deep(.slidev-code), 
+.whatt :deep(.shiki-magic-move-container) {
+  font-size: 0.75rem !important;
+  line-height: 1.2 !important;
+  max-height: 400px;
+  overflow: hidden;
+}
+</style>
 
 ---
 
@@ -1341,44 +1523,12 @@ function App() {
 
 Handling complex extension state
 
-```mermaid {scale: 0.7}
-graph LR
-    subgraph Storage["Chrome Storage"]
-        LS[Local Storage]
-        SS[Sync Storage]
-    end
-    
-    subgraph Popup["Popup State"]
-        RS[React State]
-        ZS[Zustand Store]
-    end
-    
-    subgraph Background["Background State"]
-        BS[Service Worker]
-    end
-    
-    LS <--> RS
-    LS <--> ZS
-    LS <--> BS
-    SS <-.-> LS
-    
-    RS <--> ZS
-    ZS <--> BS
-```
 
-<div class="grid grid-cols-2 gap-8 mt-6">
-
+````md magic-move {lines: true}
 ```ts
 // Zustand store for extensions
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-interface ExtensionState {
-  enabled: boolean;
-  settings: Settings;
-  toggle: () => void;
-  updateSettings: (s: Partial<Settings>) => void;
-}
 
 export const useStore = create<ExtensionState>()(
   persist(
@@ -1396,8 +1546,44 @@ export const useStore = create<ExtensionState>()(
 );
 ```
 
+```ts
+// Zustand store for extensions
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
-</div>
+export const useStore = create<ExtensionState>()(
+  persist(
+    (set) => ({}),
+    { name: 'extension-storage' }
+  )
+);
+```
+
+```ts
+// Zustand store for extensions
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+export const useStore = create<ExtensionState>()(
+  persist(
+    (set) => ({}),
+    {
+      name: 'supershot-settings-v2', 
+      storage: createJSONStorage(() => chromeStorage),
+      partialize: (state) => ({
+        settings: state.settings,
+        ui: {
+          activeTab: state.ui.activeTab,
+          showMobileSimulator: state.ui.showMobileSimulator,
+          isCapturing: state.ui.isCapturing,
+          activeSubTab: state.ui.activeSubTab
+        }
+      })
+    }  )
+);
+```
+````
+
 
 
 ---
@@ -1422,7 +1608,7 @@ Getting your extension to users
    - Promotional images
 3. Write compelling description
 4. Submit for review
-5. Wait 1-3 days
+5. Wait 3-7 days
 
 </v-clicks>
 
@@ -1500,9 +1686,8 @@ class: text-center
 ### Resources
 
 [Chrome Extension Docs](https://developer.chrome.com/docs/extensions) · 
-[Vite](https://vitejs.dev) · 
-[React](https://react.dev) · 
-[Vue](https://vuejs.org)
+[Parcel](https://parceljs.org/recipes/web-extension/) ·
+[Chrome Devtools Docs](https://chromedevtools.github.io/devtools-protocol/) 
 
 </div>
 
@@ -1515,10 +1700,10 @@ class: text-center
 
 Questions?
 
-<div class="mt-8 text-lg opacity-70">
+<!-- <div class="mt-8 text-lg opacity-70"> -->
 
-Built with [Slidev](https://sli.dev)
+<!-- Built with [Slidev](https://sli.dev) -->
 
-</div>
+<!-- </div> -->
 
-<PoweredBySlidev class="mt-10" />
+<!-- <PoweredBySlidev class="mt-10" /> -->
