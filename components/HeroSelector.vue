@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
 .hero-card:not(.active) {
   transform: translateY(8px) scale(0.93);
   opacity: 0.55;
-  filter: saturate(0.65);
+  filter: saturate(0.65) brightness(0.7);
 }
 
 .hero-card:focus-visible {
