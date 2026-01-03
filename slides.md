@@ -8,16 +8,25 @@ info: |
 class: text-center hero-slide
 drawings:
   persist: false
-transition: slide-left
+transition: fade-out
 mdc: true
 colorSchema: dark
 lineNumbers: true
 ---
 
-# Developing Extensions 
-## with Frontend Frameworks
+<div class="hero-orb hero-orb-left"></div>
+<div class="hero-orb hero-orb-right"></div>
 
-Building Modern Browser Extensions
+<div class="hero-stack">
+  <h1>Developing Extensions</h1>
+  <h2>with Frontend Frameworks</h2>
+  <p>Building Modern Browser Extensions</p>
+  <div v-click class="hero-tags">
+    <span class="hero-tag">Manifest V3</span>
+    <span class="hero-tag">React + Vue</span>
+    <span class="hero-tag">Service Workers</span>
+  </div>
+</div>
 
 <div class="abs-br m-6 flex gap-2 icon-links">
   <a href="https://github.com" target="_blank" class="text-xl slidev-icon-btn opacity-50 !border-none !hover:text-white">
@@ -34,7 +43,11 @@ class: agenda-slide
 # Agenda
 
 <div class="grid grid-cols-2 gap-8 mt-8 agenda-grid">
-<div class="agenda-card glass-panel fade-up">
+<div
+  v-click
+  class="agenda-card glass-panel fade-up"
+  :class="$clicks < 1 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ## Part 1: Extension Basics
 - 🧩 Extension Architecture
@@ -43,7 +56,12 @@ class: agenda-slide
 - 💬 Message Passing
 
 </div>
-<div class="agenda-card glass-panel fade-up" style="animation-delay: .08s;">
+<div
+  v-click="2"
+  class="agenda-card glass-panel fade-up"
+  style="animation-delay: .08s;"
+  :class="$clicks < 2 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ## Part 2: Frontend Frameworks
 - ⚛️ React in Extensions
@@ -74,7 +92,11 @@ The building blocks of every browser extension
 
 <div class="grid grid-cols-2 gap-6 mt-6">
 
-<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-amber-900/40 to-amber-600/20 border border-amber-500/30 hover:border-amber-400/50 transition-all duration-300 hover:scale-[1.02]">
+<div
+  v-click="1"
+  class="component-card reveal-left p-5 rounded-xl bg-gradient-to-br from-amber-900/40 to-amber-600/20 border border-amber-500/30 hover:border-amber-400/50 transition-all duration-300 hover:scale-[1.02]"
+  :class="$clicks < 1 ? 'translate-x--10 opacity-0' : 'translate-x-0 opacity-100'"
+>
   <div class="flex items-center gap-3 mb-3">
     <div class="p-2 rounded-lg bg-amber-500/20">
       <mdi:file-document-outline class="text-amber-400 text-2xl" />
@@ -89,7 +111,11 @@ The building blocks of every browser extension
   </div>
 </div>
 
-<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-purple-900/40 to-purple-600/20 border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 hover:scale-[1.02]">
+<div
+  v-click="2"
+  class="component-card reveal-right p-5 rounded-xl bg-gradient-to-br from-purple-900/40 to-purple-600/20 border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 hover:scale-[1.02]"
+  :class="$clicks < 2 ? 'translate-x-10 opacity-0' : 'translate-x-0 opacity-100'"
+>
   <div class="flex items-center gap-3 mb-3">
     <div class="p-2 rounded-lg bg-purple-500/20">
       <mdi:application-outline class="text-purple-400 text-2xl" />
@@ -104,7 +130,11 @@ The building blocks of every browser extension
   </div>
 </div>
 
-<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-blue-900/40 to-blue-600/20 border border-blue-500/30 hover:border-blue-400/50 transition-all duration-300 hover:scale-[1.02]">
+<div
+  v-click="3"
+  class="component-card reveal-left p-5 rounded-xl bg-gradient-to-br from-blue-900/40 to-blue-600/20 border border-blue-500/30 hover:border-blue-400/50 transition-all duration-300 hover:scale-[1.02]"
+  :class="$clicks < 3 ? 'translate-x--10 opacity-0' : 'translate-x-0 opacity-100'"
+>
   <div class="flex items-center gap-3 mb-3">
     <div class="p-2 rounded-lg bg-blue-500/20">
       <mdi:cog-outline class="text-blue-400 text-2xl" />
@@ -119,7 +149,11 @@ The building blocks of every browser extension
   </div>
 </div>
 
-<div v-click class="component-card p-5 rounded-xl bg-gradient-to-br from-emerald-900/40 to-emerald-600/20 border border-emerald-500/30 hover:border-emerald-400/50 transition-all duration-300 hover:scale-[1.02]">
+<div
+  v-click="4"
+  class="component-card reveal-right p-5 rounded-xl bg-gradient-to-br from-emerald-900/40 to-emerald-600/20 border border-emerald-500/30 hover:border-emerald-400/50 transition-all duration-300 hover:scale-[1.02]"
+  :class="$clicks < 4 ? 'translate-x-10 opacity-0' : 'translate-x-0 opacity-100'"
+>
   <div class="flex items-center gap-3 mb-3">
     <div class="p-2 rounded-lg bg-emerald-500/20">
       <mdi:code-tags class="text-emerald-400 text-2xl" />
@@ -643,7 +677,10 @@ Communication between extension components
 <template #0>
 <div class="grid grid-cols-3 gap-4 mt-4">
 
-<div class="p-4 bg-gradient-to-br from-purple-900/50 to-purple-600/30 rounded-xl border border-purple-500/30">
+<div
+  class="fade-up p-4 bg-gradient-to-br from-purple-900/50 to-purple-600/30 rounded-xl border border-purple-500/30"
+  style="animation-delay: 0.05s;"
+>
 
 ### Popup → Background
 
@@ -659,7 +696,10 @@ chrome.runtime.sendMessage({
 
 </div>
 
-<div class="p-4 bg-gradient-to-br from-blue-900/50 to-blue-600/30 rounded-xl border border-blue-500/30">
+<div
+  class="fade-up p-4 bg-gradient-to-br from-blue-900/50 to-blue-600/30 rounded-xl border border-blue-500/30"
+  style="animation-delay: 0.15s;"
+>
 
 ### Background → Content
 
@@ -676,7 +716,10 @@ chrome.tabs.sendMessage(
 
 </div>
 
-<div class="p-4 bg-gradient-to-br from-green-900/50 to-green-600/30 rounded-xl border border-green-500/30">
+<div
+  class="fade-up p-4 bg-gradient-to-br from-green-900/50 to-green-600/30 rounded-xl border border-green-500/30"
+  style="animation-delay: 0.25s;"
+>
 
 ### Long-lived Connections
 
@@ -747,37 +790,39 @@ Benefits for extension development
 
 </div>
 
-<div v-click>
+<div>
 
 ## Benefits With Frameworks
 
 <div class="space-y-3">
+<v-clicks>
 
-<div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
+<div class="reveal-up p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
   <mdi:check-circle class="text-green-400 text-xl" />
   <span>Reactive state management</span>
 </div>
 
-<div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
+<div class="reveal-up p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
   <mdi:check-circle class="text-green-400 text-xl" />
   <span>Component-based architecture</span>
 </div>
 
-<div class="p-3 bg-green-500/20 animate-pulse rounded-lg border border-green-500/50 flex items-center gap-3">
+<div class="reveal-up p-3 bg-green-500/20 animate-pulse rounded-lg border border-green-500/50 flex items-center gap-3">
   <mdi:check-circle class="text-green-400 text-xl" />
   <span>Hot Module Replacement</span>
 </div>
 
-<div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
+<div class="reveal-up p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
   <mdi:check-circle class="text-green-400 text-xl" />
   <span>TypeScript integration</span>
 </div>
 
-<div class="p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
+<div class="reveal-up p-3 bg-green-500/20 rounded-lg border border-green-500/50 flex items-center gap-3">
   <mdi:check-circle class="text-green-400 text-xl" />
   <span>Rich ecosystem & tooling</span>
 </div>
 
+</v-clicks>
 </div>
 
 </div>
@@ -1427,7 +1472,11 @@ Modern CSS approaches for extensions
 
 <div class="grid grid-cols-3 gap-4 mt-6">
 
-<div class="p-4 bg-white/5 rounded-xl border border-white/10">
+<div
+  v-click="1"
+  class="reveal-up p-4 bg-white/5 rounded-xl border border-white/10"
+  :class="$clicks < 1 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ### CSS Modules
 
@@ -1459,7 +1508,11 @@ function Button({ children }) {
 
 </div>
 
-<div class="p-4 bg-white/5 rounded-xl border border-white/10">
+<div
+  v-click="2"
+  class="reveal-up p-4 bg-white/5 rounded-xl border border-white/10"
+  :class="$clicks < 2 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ### Tailwind CSS
 
@@ -1487,7 +1540,11 @@ function Button({ children }) {
 
 </div>
 
-<div class="p-4 bg-white/5 rounded-xl border border-white/10">
+<div
+  v-click="3"
+  class="reveal-up p-4 bg-white/5 rounded-xl border border-white/10"
+  :class="$clicks < 3 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ### CSS-in-JS
 
@@ -1620,7 +1677,11 @@ Getting your extension to users
 
 <div class="space-y-3">
 
-<div class="p-3 bg-orange-500/20 rounded-lg border border-orange-500/30 flex items-center gap-3">
+<div
+  v-click="1"
+  class="reveal-up p-3 bg-orange-500/20 rounded-lg border border-orange-500/30 flex items-center gap-3"
+  :class="$clicks < 1 ? 'translate-y-4 opacity-0' : 'translate-y-0 opacity-100'"
+>
   <logos:firefox class="text-2xl text-orange-400" />
   <div>
     <div class="font-semibold">Firefox Add-ons</div>
@@ -1628,7 +1689,11 @@ Getting your extension to users
   </div>
 </div>
 
-<div class="p-3 bg-blue-500/20 rounded-lg border border-blue-500/30 flex items-center gap-3">
+<div
+  v-click="2"
+  class="reveal-up p-3 bg-blue-500/20 rounded-lg border border-blue-500/30 flex items-center gap-3"
+  :class="$clicks < 2 ? 'translate-y-4 opacity-0' : 'translate-y-0 opacity-100'"
+>
   <logos:microsoft-edge class="text-2xl text-blue-400" />
   <div>
     <div class="font-semibold">Edge Add-ons</div>
@@ -1636,7 +1701,11 @@ Getting your extension to users
   </div>
 </div>
 
-<div class="p-3 bg-green-500/20 rounded-lg border border-green-500/30 flex items-center gap-3">
+<div
+  v-click="3"
+  class="reveal-up p-3 bg-green-500/20 rounded-lg border border-green-500/30 flex items-center gap-3"
+  :class="$clicks < 3 ? 'translate-y-4 opacity-0' : 'translate-y-0 opacity-100'"
+>
   <mdi:application class="text-2xl text-green-400" />
   <div>
     <div class="font-semibold">Self-Distribution</div>
@@ -1659,7 +1728,11 @@ class: text-center
 
 <div class="grid grid-cols-2 gap-12 text-left mt-8">
 
-<div class="space-y-4">
+<div
+  v-click="1"
+  class="reveal-up space-y-4"
+  :class="$clicks < 1 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ### Extension Fundamentals
 - Manifest V3 is the future
@@ -1669,7 +1742,11 @@ class: text-center
 
 </div>
 
-<div class="space-y-4">
+<div
+  v-click="2"
+  class="reveal-up space-y-4"
+  :class="$clicks < 2 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
+>
 
 ### Framework Integration
 - React/Vue for complex UIs
