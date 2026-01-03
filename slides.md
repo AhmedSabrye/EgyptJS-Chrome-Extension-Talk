@@ -908,6 +908,18 @@ my-extension/
 </div>
 
 ---
+layout: default
+transition: fade-out
+clicks: 2
+---
+
+# Build Tool Heroes
+
+Pick your champion before configuring the build pipeline.
+
+<BuildHeroes :clicks="$clicks" />
+
+---
 
 # Vite Configuration for Extensions
 
