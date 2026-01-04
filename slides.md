@@ -1561,19 +1561,17 @@ export function useActiveTab() {
 </style>
 
 ---
-
+clicks: 3
+---
 # Styling Solutions
 
 Modern CSS approaches for extensions
 
-<div class="grid grid-cols-3 gap-4 mt-6">
-
-<div
-  v-click="1"
-  class="reveal-up p-4 bg-white/5 rounded-xl border border-white/10"
-  :class="$clicks < 1 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
->
-
+<div class="style-showcase">
+  <v-switch :value="$clicks">
+    <template #1>
+      <div class="style-card full">
+      
 ### CSS Modules
 
 ```tsx
@@ -1601,15 +1599,11 @@ function Button({ children }) {
 ✓ Scoped styles<br>
 ✓ No runtime overhead
 </div>
-
-</div>
-
-<div
-  v-click="2"
-  class="reveal-up p-4 bg-white/5 rounded-xl border border-white/10"
-  :class="$clicks < 2 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
->
-
+      </div>
+    </template>
+    <template #2>
+      <div class="style-card full">
+      
 ### Tailwind CSS
 
 ```tsx
@@ -1633,15 +1627,11 @@ function Button({ children }) {
 ✓ Utility-first<br>
 ✓ Great DX
 </div>
-
-</div>
-
-<div
-  v-click="3"
-  class="reveal-up p-4 bg-white/5 rounded-xl border border-white/10"
-  :class="$clicks < 3 ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'"
->
-
+      </div>
+    </template>
+    <template #3>
+      <div class="style-card full">
+      
 ### CSS-in-JS
 
 ```tsx
@@ -1665,10 +1655,61 @@ function App() {
 <div class="mt-3 text-sm text-yellow-400">
 ⚠ Larger bundle size
 </div>
+      </div>
+    </template>
+  </v-switch>
 
+  <div class="style-minis">
+    <div class="style-mini" :class="{ show: $clicks >= 1 }">CSS Modules</div>
+    <div class="style-mini" :class="{ show: $clicks >= 2 }">Tailwind CSS</div>
+    <div class="style-mini" :class="{ show: $clicks >= 3 }">CSS-in-JS</div>
+  </div>
 </div>
 
-</div>
+<style scoped>
+.style-showcase {
+  position: relative;
+  margin-top: 1.5rem;
+  height: 70vh;
+  min-height: 460px;
+}
+
+.style-card {
+  width: min(100%, 900px);
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.style-minis {
+  position: absolute;
+  top: 72px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.style-mini {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: transform 240ms ease, opacity 240ms ease;
+}
+
+.style-mini.show {
+  opacity: 0.9;
+  transform: translateY(0);
+}
+</style>
 
 ---
 
